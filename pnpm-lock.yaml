@@ -57,6 +57,9 @@ importers:
       astro-eslint-parser:
         specifier: ^3.1.0
         version: 3.1.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
+      browserslist:
+        specifier: ^4.28.7
+        version: 4.28.7
       eslint:
         specifier: ^10.11.0
         version: 10.11.0
@@ -66,6 +69,9 @@ importers:
       eslint-plugin-astro:
         specifier: ^3.2.1
         version: 3.2.1(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(@typescript-eslint/parser@8.70.0(eslint@10.11.0)(typescript@6.0.3))(eslint@10.11.0)
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
       prettier:
         specifier: ^3.9.8
         version: 3.9.8
