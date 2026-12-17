@@ -130,19 +130,26 @@ const isActive = (item: MenuItem) =>
     indicator.style.opacity = '1';
   }
 
+  /* Patrón disclosure (WAI-ARIA): el botón abre y cierra su submenú en cualquier
+     tamaño de pantalla y aria-expanded refleja siempre lo que se ve. */
+  function setDropdownOpen(item: Element, open: boolean) {
+    item.classList.toggle('open', open);
+    item.querySelector('.nav-button')?.setAttribute('aria-expanded', String(open));
+  }
+
+  function closeDropdowns(except?: Element) {
+    document.querySelectorAll('.nav-item.open').forEach((item) => {
+      if (item !== except) setDropdownOpen(item, false);
+    });
+  }
+
   function setMenuOpen(open: boolean) {
     const button = document.querySelector<HTMLButtonElement>('.mobile-menu-button');
     const nav = document.getElementById('site-nav');
     button?.classList.toggle('open', open);
     button?.setAttribute('aria-expanded', String(open));
     nav?.classList.toggle('nav-open', open);
-
-    if (!open) {
-      document.querySelectorAll('.nav-item.open').forEach((item) => {
-        item.classList.remove('open');
-        item.querySelector('.nav-button')?.setAttribute('aria-expanded', 'false');
-      });
-    }
+    if (!open) closeDropdowns();
   }
 
   function toggleTheme() {
@@ -169,6 +176,19 @@ const isActive = (item: MenuItem) =>
 
     container.querySelectorAll('.nav-item').forEach((item) => {
       item.addEventListener('mouseenter', () => moveIndicator(container, item));
+
+      // Cerrar al sacar el foco del elemento (Tab fuera del submenú).
+      item.addEventListener('focusout', (e) => {
+        const next = (e as FocusEvent).relatedTarget;
+        if (!(next instanceof Node) || !item.contains(next)) setDropdownOpen(item, false);
+      });
+
+      // Escape cierra el submenú y devuelve el foco a su botón.
+      item.addEventListener('keydown', (e) => {
+        if ((e as KeyboardEvent).key !== 'Escape' || !item.classList.contains('open')) return;
+        setDropdownOpen(item, false);
+        item.querySelector<HTMLButtonElement>('.nav-button')?.focus();
+      });
     });
     container.addEventListener('mouseleave', () => moveIndicator(container, activeItem()));
 
@@ -180,21 +200,32 @@ const isActive = (item: MenuItem) =>
 
     container.querySelectorAll<HTMLButtonElement>('.nav-button').forEach((button) => {
       button.addEventListener('click', () => {
-        if (!isMobile()) return;
         const item = button.closest('.nav-item');
-        const open = !item?.classList.contains('open');
-        item?.classList.toggle('open', open);
-        button.setAttribute('aria-expanded', String(open));
+        if (!item) return;
+        const open = !item.classList.contains('open');
+        // En escritorio solo un submenú abierto a la vez; en móvil funcionan como acordeón.
+        if (!isMobile()) closeDropdowns(item);
+        setDropdownOpen(item, open);
       });
     });
 
     document.querySelector('.theme-toggle')?.addEventListener('click', toggleTheme);
   }
 
+  // Clic fuera de la navegación: cerrar submenús abiertos (en móvil el menú se cierra con su botón).
+  document.addEventListener('click', (e) => {
+    if (isMobile()) return;
+    const target = e.target;
+    if (target instanceof Node && document.querySelector('.nav-items')?.contains(target)) return;
+    closeDropdowns();
+  });
+
   window.addEventListener('resize', () => {
     const container = document.querySelector<HTMLElement>('.nav-items');
     if (container) moveIndicator(container, container.querySelector('.nav-item.active'));
-    if (!isMobile()) setMenuOpen(false);
+    if (!isMobile() && document.getElementById('site-nav')?.classList.contains('nav-open')) {
+      setMenuOpen(false);
+    }
   });
 
   document.addEventListener('astro:page-load', initHeader);
