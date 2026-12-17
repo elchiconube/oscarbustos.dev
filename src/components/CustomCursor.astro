@@ -14,7 +14,8 @@
 
   /* Solo ratón/trackpad: ocultar cursor del sistema y mostrar el punto tras el primer movimiento */
   @media (pointer: fine) {
-    * {
+    /* :global: sin él Astro limita `*` a este componente y el cursor del sistema sigue visible */
+    :global(*) {
       cursor: none !important;
     }
 
@@ -24,8 +25,8 @@
       background-color: var(--cursor-color);
       border-radius: 50%;
       position: fixed;
-      left: 0;
-      top: 0;
+      left: -4px; /* centra el punto de 8px sobre la posición del puntero */
+      top: -4px;
       pointer-events: none;
       z-index: 9999;
       opacity: 0;
