@@ -2,14 +2,27 @@
 interface Props {
   src?: string;
   alt?: string;
+  width?: number;
+  height?: number;
+  /** Portada visible al cargar (p. ej. la primera en /books/): carga inmediata y prioritaria. */
+  priority?: boolean;
 }
 
-const { src = '/cover.webp', alt = 'Book cover' } = Astro.props;
+const { src = '/cover.webp', alt = 'Book cover', width, height, priority = false } = Astro.props;
 ---
 
 <div class='book-3d'>
   <div class='book-3d__inner'>
-    <img class='book-3d__cover' src={src} alt={alt} />
+    <img
+      class='book-3d__cover'
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding='async'
+    />
   </div>
 </div>
 

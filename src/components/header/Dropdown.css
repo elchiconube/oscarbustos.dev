@@ -11,11 +11,22 @@
   z-index: 100;
 }
 
+/* Ratón: hover. Teclado y lectores de pantalla: el botón alterna .open (patrón disclosure). */
 .nav-item:hover .dropdown,
+.nav-item.open .dropdown,
 .dropdown:hover {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
+}
+
+/* Escritorio: si hay un submenú abierto con clic o teclado, el hover no abre otro encima. */
+@media (min-width: 769px) {
+  .nav-items:has(.nav-item.open) .nav-item:not(.open):hover .dropdown {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+  }
 }
 
 .dropdown-content {

@@ -4,9 +4,20 @@ import Cover from '@/components/Cover.astro';
 import Button from '@/components/Button.astro';
 import Features from '@/components/Features.astro';
 
+interface Props {
+  /** true donde los libros son lo primero que se ve (/books/): la primera portada se carga con prioridad. */
+  priority?: boolean;
+}
+
+const { priority = false } = Astro.props;
+
 const books = [
   {
-    cover: '/claude-code.webp',
+    // Versión de 700 px para mostrar (se pinta a 350 px como máximo);
+    // /claude-code.webp a tamaño completo se sigue usando como imagen OG.
+    cover: '/claude-code-cover.webp',
+    coverWidth: 700,
+    coverHeight: 1000,
     alt: 'Portada de Claude Code - Guía no oficial',
     title: 'Claude Code - Guía no oficial',
     subtitle: 'Cómo dirigir a un agente de código sin perder el control (ni la cabeza)',
@@ -21,6 +32,8 @@ const books = [
   },
   {
     cover: '/cover.webp',
+    coverWidth: 509,
+    coverHeight: 769,
     alt: 'Iniciate en el mundo del desarrollo web',
     title: 'Desarrollo Frontend',
     subtitle: 'Fácil y práctico para todos los públicos',
@@ -40,9 +53,15 @@ const books = [
 <section class="section">
   <Heading title="Books" description="Guías en español para desarrolladores" />
   <div class="books">
-    {books.map((book) => (
+    {books.map((book, index) => (
       <div class="wrapper">
-        <Cover src={book.cover} alt={book.alt} />
+        <Cover
+          src={book.cover}
+          alt={book.alt}
+          width={book.coverWidth}
+          height={book.coverHeight}
+          priority={priority && index === 0}
+        />
         <article>
           <h3>{book.title}</h3>
           <p class="subtitle">{book.subtitle}</p>
