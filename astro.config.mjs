@@ -5,6 +5,14 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import path from 'path';
 import react from '@astrojs/react';
+import browserslist from 'browserslist';
+import { browserslistToTargets } from 'lightningcss';
+
+/* Safari/iOS < 18 necesitan prefijos (-webkit-backdrop-filter, -webkit-background-clip: text,
+   -webkit-mask-image…) y Safari < 16.5 no entiende CSS nesting: Lightning CSS los genera. */
+const cssTargets = browserslistToTargets(
+  browserslist('defaults, safari >= 15, ios_saf >= 15')
+);
 
 // https://astro.build/config
 export default defineConfig({
@@ -45,8 +53,16 @@ export default defineConfig({
   ],
 
   vite: {
+    css: {
+      transformer: 'lightningcss',
+      lightningcss: {
+        targets: cssTargets
+      }
+    },
     build: {
-      cssMinify: true,
+      cssMinify: 'lightningcss',
+      /* El minificador usa este target (no css.lightningcss.targets): sin él elimina los prefijos -webkit- */
+      cssTarget: ['safari15', 'ios15', 'chrome111', 'edge111', 'firefox114'],
       minify: 'terser',
       terserOptions: {
         compress: {

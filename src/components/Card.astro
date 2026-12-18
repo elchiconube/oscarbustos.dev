@@ -89,6 +89,12 @@ const { image, alt, title, year, personal } = Astro.props;
     width: 100%;
   }
 
+  /* La tarjeta ampliada en hover debe quedar por encima de las vecinas (y de sus cintas "Personal") */
+  .card-wrapper:hover {
+    position: relative;
+    z-index: 2;
+  }
+
   .card {
     position: relative;
     cursor: pointer;
