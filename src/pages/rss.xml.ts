@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: 'Oscar Bustos Blog',
-    description: 'Senior Frontend Developer Blog',
+    description: 'Staff Frontend Developer Blog',
     site: context.site ?? 'https://oscarbustos.dev',
     items: blog.map((post) => ({
       title: post.data.title,
