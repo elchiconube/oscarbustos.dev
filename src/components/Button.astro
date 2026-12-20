@@ -25,25 +25,40 @@ const { text, ...props } = Astro.props;
     position: absolute;
     top: 0;
     left: 0;
-    width: 400%;
+    width: 200%;
     height: 100%;
-    background: var(--retro-2);
-    background-size: 25% 100%;
-    animation: animatebutton.75s linear infinite;
+    /* Degradado "ping-pong": empieza y acaba en el mismo color, así el bucle no tiene costura */
+    background: linear-gradient(
+      90deg,
+      #4ab1f1 0%,
+      #566cec 12.5%,
+      #d749af 25%,
+      #ff7c51 37.5%,
+      #d749af 50%,
+      #566cec 62.5%,
+      #4ab1f1 75%,
+      #4ab1f1 100%
+    );
+    background-size: 50% 100%;
+    background-repeat: repeat-x;
+    animation: animatebutton 1.5s linear infinite;
     animation-play-state: paused;
-    translate: -5% 0%;
-    transition: translate 0.25s ease-out;
   }
 
-  .codepen-button:hover::before {
+  .codepen-button:hover::before,
+  .codepen-button:focus-visible::before {
     animation-play-state: running;
-    transition-duration: 0.75s;
-    translate: 0% 0%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .codepen-button::before {
+      animation: none;
+    }
   }
 
   @keyframes animatebutton {
     to {
-      transform: translateX(-25%);
+      transform: translateX(-50%);
     }
   }
 
@@ -53,7 +68,7 @@ const { text, ...props } = Astro.props;
     padding: 10px 24px;
     font-size: 18px;
     background: var(--background);
-    border-radius: 4px;
+    border-radius: 3px;
     height: 100%;
   }
 </style>
