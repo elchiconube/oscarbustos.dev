@@ -73,3 +73,14 @@ const {
 <meta name='twitter:creator' content='@elchiconube' />
 <meta name='twitter:site' content='@elchiconube' />
 <meta name='twitter:image' content={new URL(image, Astro.url)} />
+
+<!-- Umami analytics (self-hosted): deferred, cookieless, production only -->
+{import.meta.env.PROD && (
+  <script
+    is:inline
+    defer
+    src='https://umami.faedodigital.com/script.js'
+    data-website-id='c6b1f47c-9ca1-47ea-8497-2adafa4d4589'
+    data-do-not-track='true'
+  ></script>
+)}
