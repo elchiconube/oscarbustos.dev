@@ -20,6 +20,6 @@ const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const readingTime = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 ---
 
-<BlogPost {...post.data} readingTime={readingTime}>
+<BlogPost {...post.data} readingTime={readingTime} ogImage={`/og/blog/${post.id}.png`}>
 	<Content />
 </BlogPost>

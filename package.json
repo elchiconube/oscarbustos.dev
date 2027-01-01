@@ -28,6 +28,7 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "sanitize-html": "^2.18.0",
+    "satori": "^0.67.2",
     "sharp": "^0.35.4"
   },
   "devDependencies": {
