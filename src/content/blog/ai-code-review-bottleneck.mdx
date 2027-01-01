@@ -1,0 +1,129 @@
+---
+title: 'Writing code got cheap. Reviewing it did not'
+description: 'How Stripe, PostHog, Uber, Mercadona Tech and others review the code their agents write, and what any team can copy from them today.'
+pubDate: 'Jan 01 2027'
+heroImage: ''
+slug: ai-code-review-bottleneck
+---
+
+Since September, we've been noticing on the team that our main bottleneck is reviewing pull requests (PRs). We keep producing more and more code, and every PR still needs someone to read it, understand it and decide whether it should reach production.
+
+With an agent, opening a PR takes minutes. Reviewing it takes us longer than writing it.
+
+Other development teams have already described the same pattern. In this article I look at it in more detail, and at what we can do about it.
+
+## Reviewing well is exhausting
+
+Traditionally, when we wrote the code ourselves, the map formed along the way. You knew the files, how the code travelled and what it depended on, and you had weighed the possible solutions and their effects. When you reviewed a teammate's PR, that context helped you know what they were building.
+
+Now an agent writes the code, and that loss of context makes reviewing much harder. You have to reconstruct a solution you didn't think of, remember what each file does, relate it to the rest of the code and look for what's missing, the part that doesn't show up in the diff. Reviewing becomes a kind of search for what the agent left out, or what it took for granted when it generated the code. Sometimes you even find side effects you didn't expect.
+
+Two things make human review much better:
+
+- **Good architecture.** In my experience working with different teams, it's a key piece. If responsibilities are well separated and dependencies point in a clear direction, you can review a change by looking at a few pieces. If they aren't, a change in one component can affect the business logic, the API calls or a screen that isn't even in the diff.
+- **Small PRs.** In [an experiment with 50 developers](https://tobiasbaum.github.io/rp/memoryCodeOrderAndReview.pdf), review was more effective on small changes.
+
+Even with both in place, reviewing a PR properly takes a lot of mental effort. Agents write code much faster than a person can review it, and that's where the bottleneck is. In that same experiment, the developers who could hold more information in their heads tended to be better at finding the bugs spread across several parts of the code.
+
+Agents keep getting better, but our memory and our grasp of the project's context don't grow at the same pace. That's why, almost without noticing, you end up skimming PRs without giving them the attention they need, and approving something you're not sure about.
+
+With this problem in mind, I started looking into how other teams are handling it. Several have published how they work, with numbers. I read the original articles, and this is what I found.
+
+## What keeps coming up in large teams
+
+For this article I looked into eight companies: Stripe, Google, Ramp, PostHog, Uber, Zalando, Monzo and Mercadona Tech.
+
+Not every team does all of this, but I found five practices that keep coming up and that I think are key:
+
+- **They adapt the agent to their company.** Stripe, for example, [started from goose](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2), an open source agent, and adapted it to its internal tools. Monzo also [built its own platform](https://monzo.com/blog/building-agent-chip) to control what the agent sees and to be able to switch models if a provider fails. In both, the agent works in an isolated environment. At Stripe it's the same kind of disposable cloud machine the engineers use, with no access to production or real user data.
+- **They write the rules down so the agent can read them.** Stripe keeps them next to the code and limits almost all of them to specific folders, so they don't fill the context window before the work starts. Mercadona Tech has a short `CLAUDE.md` that says which convention to read depending on the part of the code you're touching. PostHog keeps skills in its repo, and Zalando distributes them from a shared collection.
+- **Automated tests filter first.** At Stripe, the agent runs the linters before pushing and gets two rounds of CI at most. If something fails, it tries to fix it before a person looks at the PR. Mercadona Tech and PostHog have had to invest in their CI to keep up.
+- **Another AI does a first review.** At Uber, comments from [its AI reviewer](https://www.uber.com/us/en/blog/ureview/) arrive within minutes, and the author can fix the bugs before the change reaches a person. PostHog also reviews with agents, as you'll see below. It isn't unanimous: Mercadona Tech removed its automatic AI review to cut CI runs.
+- **A person decides, except when the risk is low.** At Stripe, Monzo, Google and Mercadona Tech, engineers still approve the changes AI writes. Zalando and PostHog let a bot approve the low-risk ones. A bot can approve a documentation change, but a billing change still needs a person.
+
+One of the best thoughts I came across is in Stripe's article: "What's good for humans is good for agents." They built the machines their agents work on for their engineers, long before coding agents existed.
+
+## An example you can copy
+
+The most useful example I found is from Paul D'Ambra, an engineer at PostHog. He has set up a system where agents review his PRs and only the doubtful cases reach him. And it's public: PostHog [explained it in July](https://posthog.com/newsletter/code-review-tips).
+
+It works like this:
+
+1. **Several agents review the PR.** Each one focuses on one thing: technical problems, security or good Extreme Programming practices. There's even one that reviews the way Paul would.
+2. **The findings are sorted.** What needs fixing gets fixed and pushed. Minor details get a reply and are closed. Anything doubtful waits for Paul.
+3. **It repeats up to three times,** or until there's nothing left to fix.
+
+The first two steps are skills you can read and adapt: [`qa-swarm`](https://github.com/pauldambra/dotfiles/tree/main/ai/skills/qa-swarm) and [`review-triage`](https://github.com/pauldambra/dotfiles/blob/main/ai/skills/review-triage/SKILL.md).
+
+The rule that holds it together is simple: **the agent that wrote the code can't be the one that reviews it**. According to PostHog, agents are bad at checking their own work because they don't see their own blind spots. They also recommend using different models and providers for each reviewer.
+
+It isn't free. Paul says around 60% of his token spend goes on automating CI and review, and that he doesn't regret a single dollar. The current version of his skills is more careful with cost: a cheap model does the first pass and only calls the specialists when the change deserves it.
+
+## The numbers, with caution
+
+**How much they produce.** At these companies, agents already write a large share of the code, or the number of PRs has shot up:
+
+- **Stripe:** [more than 1,300 merged pull requests a week](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2) with no human-written code. A person reviews all of them.
+- **Google:** [75% of new code](https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/cloud-next-2026-sundar-pichai/) is generated by AI and approved by engineers.
+- **Ramp:** its agent, Inspect, is responsible for [74% of merged pull requests](https://ramp.com/blog/introducing-inspect).
+- **PostHog:** from [1,354 merged pull requests in October 2025 to more than 6,500 in October 2026](https://posthog.com/blog/self-driving-ci), counted before the month was over.
+
+**How they review it.** Part of the review is being automated too:
+
+- **Uber:** its AI reviewer, uReview, [covers more than 90% of changes](https://www.uber.com/us/en/blog/ureview/). Engineers who interact with it mark 75% of its comments as useful. These figures are from August 2025.
+- **Zalando:** a bot assesses the risk of every pull request and [automatically approves the 33% that are low risk](https://engineering.zalando.com/posts/2026/08/agentic-engineering-at-zalando-a-snapshot.html).
+
+Read them carefully. Every company is talking about itself, and some of them sell AI tools. They also measure different things: a percentage of new code is not a percentage of pull requests. And most of them count output, which says nothing about whether the product got better.
+
+The less flattering data is just as interesting. Zalando says that teams that get carried away with agents end up with huge pull requests, which discourage reviewers and slow delivery down. At PostHog, the 75th percentile went [from 398 to 760 lines](https://posthog.com/blog/10k-prs-a-month) in under two months. It's another reason to keep PRs small.
+
+## CI gets stuck too
+
+Human review isn't the only thing that gets stuck. It also happens to CI, the automated tests that run on every PR. If they take too long, the agent sits waiting. If they fail for no reason, it can start fixing something that isn't broken.
+
+Mercadona Tech [wrote about it in December](https://medium.com/mercadona-tech/cuando-la-ci-se-convirti%C3%B3-en-un-cuello-de-botella-4a7fe5a26c56) (in Spanish). Since September they've been merging between 80 and 180 PRs a week, and almost 90% of them are signed by Claude Code. But the CI was the same one they had when they wrote the code by hand: it took around 7 minutes, and each PR went through it between 3 and 5 times. They improved it on two fronts:
+
+- **Faster.** They split the tests to run them in parallel. In two days it went from around 7 minutes to around 3.
+- **More reliable.** They fixed 13 causes of tests that failed for no reason. Retries, which showed up in almost 5% of runs, disappeared.
+
+PostHog [had the same problem](https://posthog.com/blog/10k-prs-a-month) and cut its backend tests from around 23 minutes to around 15. It's taking a different route with the tests that fail for no reason: it wants them to keep running, but without blocking anyone. I would try to fix them first, like Mercadona Tech.
+
+Mercadona Tech also removed its automatic AI review to cut CI runs, exactly the opposite of what other teams are doing. They don't explain it any further, but I take it as a reminder that every step you add to a PR has a cost.
+
+This is data each company publishes about itself, and Mercadona Tech's comes from a single repository. The idea does seem general to me: if you only speed up the writing, the jam moves to the next piece.
+
+## What changes in frontend
+
+A diff tells you very little about a UI. The code can look right, the types can pass, and the menu can still open behind the header on a phone. To notice, you have to open the app.
+
+If I had to set up AI reviewers for a frontend team, I would add these three:
+
+- **Accessibility:** keyboard navigation, focus, labels and contrast.
+- **Performance:** layout shifts, heavy images and JavaScript that shouldn't be there.
+- **Mobile:** the same flow on a small screen.
+
+All three should have to show what they saw, with screenshots or a recording. A comment that says "this may cause a layout shift" is one more thing for me to check. With a recording of the shift, I can act.
+
+PostHog works with a similar principle: **verify by observation, not reasoning**. If you can watch the code working, don't settle for the agent explaining why it works. Its [`qa-frontend`](https://github.com/PostHog/posthog/blob/master/.agents/skills/qa-frontend/SKILL.md) skill checks out the PR, tests the UI in a browser and leaves screenshots and a short animation as evidence.
+
+Zalando makes it easy for people: its website [creates a deployment for every PR](https://engineering.zalando.com/posts/2026/08/agentic-engineering-at-zalando-a-snapshot.html), connected to live data. Anyone can open the change and try it, including people who don't write code.
+
+## What any team can copy today
+
+You don't need Stripe's infrastructure for any of this. I would go in this order:
+
+1. **Make PRs small and easy to check.** Ask the agent to split large changes. If the change touches the UI, the PR should include a preview link and a screenshot or recording.
+2. **Write the rules in the repo.** Put the conventions you keep repeating in reviews in an `AGENTS.md`. It helps the agent that writes and the one that reviews. Keep it as a short index: Mercadona Tech's `CLAUDE.md` is 68 lines long.
+3. **Set a time limit for CI.** Mercadona Tech gives 5 minutes for a typical run as an example, and going over it is a bug. Fix the tests that fail for no reason too, so the agent can trust the result.
+4. **Add a first AI review, with a different model.** One good reviewer is enough to start. Ask it for bugs and leave style to the linter: Uber learned that developers quickly lose trust in a tool that leaves bad comments.
+5. **Classify by risk.** Start with two lists: what can go through with a light review and what always needs a person. Authentication, payments and public APIs go on the second. Zalando built its rules from its own incidents, and yours are a good starting point too.
+
+I would leave automatic approval for the end, once you've seen the AI reviewer get it right for a while on your own code.
+
+## Where human judgment fits
+
+None of this removes the engineer, at least for now. Our memory and our attention are limited, so we have to choose what we spend them on. A tool can find bugs in the code, but it doesn't know why the feature exists or what you decided last month. Uber admits this about its own: it's much better at finding bugs than at assessing system design.
+
+That part is still ours, and it starts before the PR: deciding what's worth building, and reviewing the plan before there are 800 lines to read. After that, it's about giving our attention to the few changes that can do real damage.
+
+I started looking into this because review had become our bottleneck. My conclusion is that it's not about reviewing faster, but about reviewing less and better. If the same thing is happening to your team, take the last twenty PRs and ask yourself how many really needed a person. Start with the ones that didn't.
