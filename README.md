@@ -20,6 +20,13 @@ Portfolio estático de Oscar Bustos, construido con [Astro](https://astro.build)
 | `pnpm lint` | ESLint |
 | `pnpm check` | Comprobación de tipos (`astro check`) |
 
+## Imágenes para compartir (Open Graph)
+
+Se generan al compilar en `/og/<ruta>.png` (1200×630), con la plantilla de `src/lib/og.ts`.
+
+- **Artículos:** usan el `title` del frontmatter. Para poner una imagen a mano, rellena `heroImage`.
+- **Resto de páginas:** título y descripción en `src/data/pages.ts`.
+
 ## Deploy (Cloudflare)
 
 Sitio estático con Workers Static Assets. Configuración en `wrangler.jsonc` (`assets.directory`: `./dist`).

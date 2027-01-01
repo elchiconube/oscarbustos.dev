@@ -8,6 +8,7 @@ import Header from '@/components/header/Header.astro';
 import Video from '@/components/Video.astro';
 import CustomCursor from '@/components/CustomCursor.astro';
 import Snowfall from '@/components/Snowfall.astro';
+import { pageKey, pages } from '@/data/pages';
 
 interface Props {
   title?: string;
@@ -18,10 +19,14 @@ interface Props {
   modifiedTime?: string;
 }
 
+const key = pageKey(Astro.url.pathname);
+const page = pages[key];
+
 const {
-  title = 'Oscar Bustos',
-  description = 'Staff Frontend Developer with 14+ years of experience defining scalable frontend architectures, leading teams and integrating AI tooling into development workflows.',
-  image,
+  title = page ? `${page.title} | Oscar Bustos` : 'Oscar Bustos',
+  description = page?.description ??
+    'Staff Frontend Developer with 14+ years of experience defining scalable frontend architectures, leading teams and integrating AI tooling into development workflows.',
+  image = page && `/og/${key}.png`,
   type,
   publishedTime,
   modifiedTime,

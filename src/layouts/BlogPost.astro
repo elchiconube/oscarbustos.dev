@@ -8,16 +8,19 @@ import JsonLd from '@/components/JsonLd.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & {
   readingTime: number;
+  /** Imagen generada, para los artículos sin heroImage. */
+  ogImage: string;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, readingTime } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, readingTime, ogImage } = Astro.props;
+const image = heroImage || ogImage;
 const siteUrl = Astro.site?.toString() ?? 'https://oscarbustos.dev/';
 ---
 
 <MainLayout 
   title={title} 
   description={description} 
-  image={heroImage || undefined}
+  image={image}
   type="article"
   publishedTime={pubDate.toISOString()}
   modifiedTime={updatedDate?.toISOString()}
@@ -27,7 +30,7 @@ const siteUrl = Astro.site?.toString() ?? 'https://oscarbustos.dev/';
     data={{
       headline: title,
       description: description,
-      ...(heroImage && { image: new URL(heroImage, siteUrl).toString() }),
+      image: new URL(image, siteUrl).toString(),
       mainEntityOfPage: new URL(Astro.url.pathname, siteUrl).toString(),
       datePublished: pubDate.toISOString(),
       dateModified: updatedDate ? updatedDate.toISOString() : pubDate.toISOString(),

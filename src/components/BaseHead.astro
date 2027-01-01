@@ -3,6 +3,7 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import '../styles/theme.css';
+import { OG_HEIGHT, OG_WIDTH } from '@/lib/og';
 
 interface Props {
   title: string;
@@ -18,11 +19,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const { 
   title, 
   description, 
-  image = '/og_image.png',
+  image = '/og/home.png',
   type = 'website',
   publishedTime,
   modifiedTime
 } = Astro.props;
+
+const imageURL = new URL(image, Astro.url);
+// De una imagen puesta a mano (heroImage) no se conocen ni el tamaño ni el formato.
+const isGeneratedImage = image.startsWith('/og/');
 ---
 
 <!-- Global Metadata -->
@@ -59,7 +64,15 @@ const {
 <meta property='og:url' content={Astro.url} />
 <meta property='og:title' content={title} />
 <meta property='og:description' content={description} />
-<meta property='og:image' content={new URL(image, Astro.url)} />
+<meta property='og:image' content={imageURL} />
+<meta property='og:image:alt' content={title} />
+{isGeneratedImage && (
+  <>
+    <meta property='og:image:type' content='image/png' />
+    <meta property='og:image:width' content={String(OG_WIDTH)} />
+    <meta property='og:image:height' content={String(OG_HEIGHT)} />
+  </>
+)}
 <meta property='og:site_name' content='Oscar Bustos' />
 <meta property='og:locale' content='en_US' />
 {publishedTime && <meta property='article:published_time' content={publishedTime} />}
@@ -72,7 +85,8 @@ const {
 <meta name='twitter:description' content={description} />
 <meta name='twitter:creator' content='@elchiconube' />
 <meta name='twitter:site' content='@elchiconube' />
-<meta name='twitter:image' content={new URL(image, Astro.url)} />
+<meta name='twitter:image' content={imageURL} />
+<meta name='twitter:image:alt' content={title} />
 
 <!-- Umami analytics (self-hosted): deferred, cookieless, production only -->
 {import.meta.env.PROD && (
