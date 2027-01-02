@@ -1,0 +1,99 @@
+---
+import Container from '../../components/Container.astro';
+import Heading from '../../components/Heading.astro';
+import Features from '../../components/Features.astro';
+import MainLayout from '../../layouts/MainLayout.astro';
+import Button from '../../components/Button.astro';
+---
+
+<MainLayout>
+  <Container>
+    <Heading title='Palabruki' description='2026' />
+    <section>
+      <header>
+        <figure class='icon'>
+          <img src='/palabruki.webp' alt='Palabruki logo' />
+        </figure>
+      </header>
+
+      <p>
+        Palabruki is a free daily word game for the whole family: one word a
+        day, six attempts, in Spanish or English. Each player gets a word at
+        their own level, from children who are starting to read (3 or 4 letters)
+        to adults looking for a challenge (6 letters).
+      </p>
+      <p>
+        One account holds up to eight players, each with their own avatar,
+        progress and badges. An adult creates it, and everyone else can join
+        from their own device with a private link. A weekly league starts from
+        zero every Monday, and skipping a day never breaks a streak.
+      </p>
+      <p>
+        It is an installable web app written in vanilla JavaScript, with no
+        frontend framework. A service worker keeps the daily challenge playable
+        offline, and games are synced and validated on the server once the
+        connection is back.
+      </p>
+      <p>
+        The backend runs on Cloudflare Pages Functions with a D1 database.
+        It is private by design: children play without an email, there are no
+        ads, and the league only shows pseudonyms. The main flows are covered by
+        end-to-end tests with Playwright.
+      </p>
+
+      <Features
+        features={[
+          'One word a day in Spanish or English, with three difficulty levels',
+          'Up to eight players per account, with private links to join from any device',
+          'Installable web app that works offline and syncs when back online',
+          'Vanilla JavaScript on Cloudflare Pages Functions and D1',
+          'No ads, and no email required for children',
+        ]}
+      />
+
+      <aside>
+        <ul>
+          <li>
+            <Button
+              href='https://palabruki.com/'
+              target='_blank'
+              rel='noopener'
+              text='Website'
+            />
+          </li>
+        </ul>
+      </aside>
+    </section>
+  </Container>
+
+  <style>
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      gap: 24px;
+    }
+
+    .icon {
+      margin: 0 auto;
+      box-shadow: 0px 12px 25px rgba(0, 0, 0, 0.5);
+      border-radius: 12px;
+      width: 100px;
+
+      img {
+        width: 100%;
+        display: block;
+        border-radius: 12px;
+        height: auto;
+      }
+    }
+
+    aside {
+      margin-top: 38px;
+
+      ul {
+        display: flex;
+        gap: 12px;
+      }
+    }
+  </style>
+</MainLayout>
