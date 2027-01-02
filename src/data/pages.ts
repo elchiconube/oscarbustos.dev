@@ -71,6 +71,10 @@ export const pages: Record<string, PageMeta> = {
     title: 'mDI',
     description: 'marketgoo Domain Intelligence: domain data extracted and analyzed at scale.',
   },
+  'projects/palabruki': {
+    title: 'Palabruki',
+    description: 'A free daily word game for the whole family, in Spanish and English.',
+  },
   'projects/pulse': {
     title: 'Pulse',
     description: 'Data and tools to evaluate real estate investment opportunities.',
